@@ -14,4 +14,5 @@ All notable changes to this project are listed here.
 - Demo mode (`GATEWAY_DEMO=true`) with sample answers.
 - Privacy-safe audit log: one JSON line per tool call with no arguments, tokens or user names.
 - Dockerfile, Helm chart for GKE (`charts/mcp-gateway`), CI, Dependabot and the shared
-  security checks.
+  security checks (secret scan and dependency review; CodeQL waits until the repository is
+  public, since a private repository needs GitHub Advanced Security for it).
