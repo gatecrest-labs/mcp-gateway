@@ -27,6 +27,4 @@ jobs:
       actions: read
       security-events: write
     with:
-      # CodeQL needs GitHub Advanced Security on a private repository, so it is off while
-      # this repository is private. When it is made public, set this to '["python","actions"]'.
-      codeql-languages: '[]'
+      codeql-languages: '["python","actions"]'

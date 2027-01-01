@@ -30,6 +30,11 @@ helm upgrade f5health charts/f5health -n f5health --reuse-values \
   --set 'networkPolicy.allowedClientNamespaces={mcp-gateway}'
 ```
 
+**Revoking a gateway token:** run `manage_tokens.py revoke <id>` on your copy of
+`gateway_tokens.json` and load the file into the Secret again. The pods pick up the change
+without a restart, usually within a minute or two. To cut a token off at once, also run
+`kubectl -n mcp-gateway rollout restart deployment/mcp-gateway`.
+
 **Demo mode** answers from sample data with no apps and no app tokens. Add
 `-f charts/mcp-gateway/values-demo.yaml`. You still need a gateway token.
 
