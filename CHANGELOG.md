@@ -4,6 +4,9 @@ All notable changes to this project are listed here.
 
 ## [Unreleased]
 
+### Added
+- The mcpGateway logo, in light and dark, at the top of the README.
+
 ### Changed
 - CodeQL now runs on Python and GitHub Actions, as the repository is public.
 
