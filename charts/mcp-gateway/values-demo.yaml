@@ -1,0 +1,11 @@
+# Demo mode: sample answers, no apps, no app tokens.
+#   helm install mcp-gateway charts/mcp-gateway -n mcp-gateway --create-namespace \
+#     -f charts/mcp-gateway/values-demo.yaml --set image.repository=<registry>/mcp-gateway --set image.tag=<tag>
+# The gateway's own token file is still needed: demo answers are only served to a token holder.
+env:
+  GATEWAY_DEMO: "true"
+secret:
+  enabled: false
+configFiles:
+  apps:
+    content: ""

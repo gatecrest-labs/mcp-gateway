@@ -1,0 +1,12 @@
+apiVersion: v2
+name: mcp-gateway
+description: "Gatecrest MCP gateway: one read-only MCP server in front of the Gatecrest apps"
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/gatecrest-labs/mcp-gateway
+sources:
+  - https://github.com/gatecrest-labs/mcp-gateway
+keywords: [mcp, claude, gateway]
+maintainers:
+  - name: Gatecrest Labs

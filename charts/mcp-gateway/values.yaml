@@ -1,0 +1,98 @@
+# Default settings for the MCP gateway chart. Override them with --set or your own -f values file.
+# Secrets never go in here: the pod reads them from Kubernetes Secrets you create (see secret and
+# secretFiles).
+
+# The image scripts/build-push.sh (in gatecrest-labs/terraform-scripts) built and pushed.
+image:
+  repository: ""  # e.g. us-central1-docker.pkg.dev/my-project/gatecrest/mcp-gateway
+  tag: ""  # the commit tag build-push.sh printed
+  digest: ""  # use instead of tag to pin an exact image (sha256:...)
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+nameOverride: ""
+
+# The gateway keeps nothing on disk and serves MCP statelessly, so it can run more than one pod.
+replicas: 1
+port: 8200
+runAsUid: 999
+probe:
+  path: /healthz
+
+# Non-secret settings. A value of null leaves a setting out.
+env:
+  GATEWAY_APPS_FILE: /app/config/apps.json
+  GATEWAY_TOKENS_FILE: /app/secrets/gateway_tokens.json
+  # Host names Claude clients use to reach the gateway (comma-separated). Set this when the
+  # ingress is on: it turns on the DNS-rebinding checks. Empty suits in-cluster use.
+  GATEWAY_ALLOWED_HOSTS: ""
+  # Proxies whose X-Forwarded-* headers are trusted (the ingress controller's pod range).
+  GATEWAY_TRUSTED_PROXIES: "127.0.0.1"
+requiredEnv: []
+
+# Each app's API token, read from an existing Secret (default "mcp-gateway-secrets"). Only list the
+# apps you set up in configFiles.apps. keys is only used to print the command that creates it.
+secret:
+  enabled: true
+  name: ""
+  keys: [GATEWAY_TOKEN_4TLOG, GATEWAY_TOKEN_4THEALTH_PLUS, GATEWAY_TOKEN_CHKHEALTH, GATEWAY_TOKEN_F5HEALTH]
+
+# Which apps the gateway reaches, and where. In-cluster Service addresses are plain http inside
+# the cluster, so they need allow_http. Give your own file with:
+#   --set-file configFiles.apps.content=apps.json
+configFiles:
+  apps:
+    path: /app/config/apps.json
+    content: |
+      {
+        "apps": {
+          "4tlog": {"base_url": "http://app-4tlog.4tlog.svc:8100", "allow_http": true},
+          "4thealth-plus": {"base_url": "http://app-4thealth-plus.4thealth-plus.svc:8100", "allow_http": true},
+          "chkhealth": {"base_url": "http://chkhealth.chkhealth.svc:8080", "allow_http": true},
+          "f5health": {"base_url": "http://f5health.f5health.svc:8100", "allow_http": true}
+        }
+      }
+
+# The gateway's own client tokens (hashes only), made with manage_tokens.py, read from an existing
+# Secret (default "mcp-gateway-files") by key.
+secretFiles:
+  gatewayTokens:
+    enabled: true
+    path: /app/secrets/gateway_tokens.json
+    key: gateway_tokens.json
+secretFilesSecretName: ""
+
+# GKE Autopilot needs the ephemeral-storage request and limit to match.
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+    ephemeral-storage: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+    ephemeral-storage: 256Mi
+
+# The images are built for amd64. GKE Autopilot adds this itself if it is missing.
+tolerations:
+  - key: kubernetes.io/arch
+    operator: Equal
+    value: amd64
+    effect: NoSchedule
+nodeSelector: {}
+podAnnotations: {}
+
+# Off by default: reach the gateway with kubectl port-forward (see the install notes). Turn it on
+# with a host name that resolves to the internal entry point, and set GATEWAY_ALLOWED_HOSTS to it.
+ingress:
+  enabled: false
+  className: traefik
+  host: ""
+  tlsSecretName: ""  # leave empty to use Traefik's default certificate
+  annotations: {}
+
+# Inbound only: the gateway must still reach the apps.
+networkPolicy:
+  enabled: true
+  ingressNamespace: traefik
+  allowedClientNamespaces: []
