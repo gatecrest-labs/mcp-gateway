@@ -72,10 +72,11 @@ spec:
               subPath: {{ .key }}
               readOnly: true
             {{- end }}
-            {{- range $secretFiles }}
+            {{- if $secretFiles }}
+            # The whole directory, not a subPath: Kubernetes never updates a subPath mount, and a
+            # revoked gateway token has to stop working without a restart.
             - name: secret-files
-              mountPath: {{ .path }}
-              subPath: {{ .key }}
+              mountPath: {{ dir (first $secretFiles).path }}
               readOnly: true
             {{- end }}
           resources:
@@ -111,4 +112,12 @@ spec:
         - name: secret-files
           secret:
             secretName: {{ include "app.fileSecretName" . }}
+            items:
+              {{- range $secretFiles }}
+              {{- if ne (dir .path) (dir (first $secretFiles).path) }}
+              {{- fail "secretFiles must all be in the same directory" }}
+              {{- end }}
+              - key: {{ .key }}
+                path: {{ base .path }}
+              {{- end }}
         {{- end }}

@@ -2,6 +2,15 @@
 
 All notable changes to this project are listed here.
 
+## [Unreleased]
+
+### Changed
+- CodeQL now runs on Python and GitHub Actions, as the repository is public.
+
+### Fixed
+- Helm chart: a revoked gateway token now stops working without a pod restart. The token file
+  was mounted with `subPath`, which Kubernetes never updates.
+
 ## [0.1.0] - 2027-01-01
 
 ### Added
@@ -14,5 +23,4 @@ All notable changes to this project are listed here.
 - Demo mode (`GATEWAY_DEMO=true`) with sample answers.
 - Privacy-safe audit log: one JSON line per tool call with no arguments, tokens or user names.
 - Dockerfile, Helm chart for GKE (`charts/mcp-gateway`), CI, Dependabot and the shared
-  security checks (secret scan and dependency review; CodeQL waits until the repository is
-  public, since a private repository needs GitHub Advanced Security for it).
+  security checks (secret scan and dependency review).
