@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="logo-dark.svg">
+  <img alt="mcpGateway logo" src="logo.svg" width="240">
+</picture>
+
 # Gatecrest MCP gateway
 
 One MCP server that gives Claude read-only access to every Gatecrest app in one place:
