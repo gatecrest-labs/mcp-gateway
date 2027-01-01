@@ -1,0 +1,26 @@
+{{- $configFiles := include "app.configFiles" . | fromJsonArray -}}
+{{- include "app.checkUnique" $configFiles -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "app.name" . }}-config
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+data:
+  {{- range $k, $v := include "app.env" . | fromJson }}
+  {{ $k }}: {{ $v | quote }}
+  {{- end }}
+{{- if $configFiles }}
+---
+# Read-only settings files. Not for secrets.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "app.name" . }}-files
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+data:
+  {{- range $configFiles }}
+  {{ .key }}: {{ .content | quote }}
+  {{- end }}
+{{- end }}
