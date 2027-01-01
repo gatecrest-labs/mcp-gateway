@@ -1,0 +1,35 @@
+{{- $name := include "app.name" . -}}
+{{ $name }} is installed in namespace {{ .Release.Namespace }}.
+
+1. Make a gateway token on your computer (only its hash goes to the cluster):
+
+     GATEWAY_TOKENS_FILE=gateway_tokens.json uv run python manage_tokens.py create claude-desktop
+
+   Keep the printed token for your Claude client, then load the hash file from a checkout of
+   gatecrest-labs/terraform-scripts:
+
+     scripts/set-secret-file.sh {{ .Release.Namespace }} {{ include "app.fileSecretName" . }} gateway_tokens.json
+{{- if .Values.secret.enabled }}
+
+2. Give the gateway each app's API token (values are prompted, so they stay out of your shell
+   history):
+
+     scripts/set-secrets.sh {{ .Release.Namespace }} {{ include "app.secretName" . }}{{ range .Values.secret.keys }} {{ . }}{{ end }}
+{{- end }}
+
+3. Watch it start:
+
+     kubectl -n {{ .Release.Namespace }} get pods -w
+{{- if .Values.ingress.enabled }}
+
+4. Point your Claude client at https://{{ .Values.ingress.host }}/mcp with the header
+   "Authorization: Bearer <your gateway token>".
+{{- else }}
+
+4. Reach it from your computer (no ingress is set):
+
+     kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "app.serviceName" . }} {{ .Values.port }}:{{ .Values.port }}
+
+   then point your Claude client at http://localhost:{{ .Values.port }}/mcp with the header
+   "Authorization: Bearer <your gateway token>".
+{{- end }}

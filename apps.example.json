@@ -1,0 +1,9 @@
+{
+  "apps": {
+    "4tlog": {"base_url": "https://4tlog.example.internal"},
+    "4thealth": {"base_url": "https://4thealth.example.internal"},
+    "4thealth-plus": {"base_url": "https://4thealth-plus.example.internal", "ca_bundle": "certs/internal-ca.pem"},
+    "chkhealth": {"base_url": "https://chkhealth.example.internal", "timeout": 20},
+    "f5health": {"base_url": "http://f5health.f5health.svc:8100", "allow_http": true}
+  }
+}
